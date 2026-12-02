@@ -3,6 +3,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 
+/** Campos que qualquer pessoa pode ver: o necessário para escolher o profissional e o horário. */
+const PUBLIC_EMPLOYEE_SELECT = {
+  id: true,
+  name: true,
+  schedules: { select: { dayOfWeek: true, startTime: true, endTime: true } },
+} as const;
+
 @Injectable()
 export class EmployeesService {
   constructor(private prisma: PrismaService) {}
@@ -22,11 +29,33 @@ export class EmployeesService {
     });
   }
 
+  /** Lista pública: sem e-mail, telefone nem conta vinculada. */
   async findByEstablishment(establishmentId: string) {
     return this.prisma.employee.findMany({
       where: { establishmentId, active: true },
-      include: { schedules: true },
+      select: PUBLIC_EMPLOYEE_SELECT,
+      orderBy: { name: 'asc' },
     });
+  }
+
+  /** Lista de gestão, com dados de contato: só para quem administra o estabelecimento. */
+  async findAllForManagement(establishmentId: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user, { allowEmployee: true });
+    return this.prisma.employee.findMany({
+      where: { establishmentId, active: true },
+      include: { schedules: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  /** Detalhe público de um funcionário do estabelecimento. */
+  async findPublic(establishmentId: string, id: string) {
+    const employee = await this.prisma.employee.findFirst({
+      where: { id, establishmentId, active: true },
+      select: PUBLIC_EMPLOYEE_SELECT,
+    });
+    if (!employee) throw new NotFoundException('Funcionário não encontrado');
+    return employee;
   }
 
   async findOne(id: string) {

@@ -30,7 +30,7 @@ export default function Employees() {
   useEffect(() => {
     api.get('/establishments/my').then(({ data }) => {
       setEstId(data.id);
-      return api.get(`/establishments/${data.id}/employees`);
+      return api.get(`/establishments/${data.id}/employees/all`);
     }).then(({ data }) => setEmployees(data));
   }, []);
 

@@ -23,15 +23,25 @@ export class EmployeesController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar funcionários do estabelecimento' })
+  @ApiOperation({ summary: 'Listar funcionários do estabelecimento (público: nome e horários)' })
   findAll(@Param('establishmentId') estId: string) {
     return this.service.findByEstablishment(estId);
   }
 
+  // Precisa vir antes de ':id', senão "all" seria lido como um ID.
+  @Get('all')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Listar funcionários com dados de contato (gestão)' })
+  findAllForManagement(@Param('establishmentId') estId: string, @CurrentUser() user: any) {
+    return this.service.findAllForManagement(estId, user);
+  }
+
   @Get(':id')
-  @ApiOperation({ summary: 'Detalhes de um funcionário' })
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+  @ApiOperation({ summary: 'Detalhes públicos de um funcionário' })
+  findOne(@Param('establishmentId') estId: string, @Param('id') id: string) {
+    return this.service.findPublic(estId, id);
   }
 
   @Put(':id')
