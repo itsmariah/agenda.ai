@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ChangeEmailDto } from './dto/change-email.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 
@@ -44,5 +45,13 @@ export class AuthController {
   @ApiOperation({ summary: 'Alterar senha (usuário autenticado)' })
   changePassword(@CurrentUser() user: any, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(user.id, dto);
+  }
+
+  @Post('change-email')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Alterar e-mail (usuário autenticado, exige a senha atual)' })
+  changeEmail(@CurrentUser() user: any, @Body() dto: ChangeEmailDto) {
+    return this.authService.changeEmail(user.id, dto);
   }
 }

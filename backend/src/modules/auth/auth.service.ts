@@ -9,6 +9,7 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ChangeEmailDto } from './dto/change-email.dto';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hora
 
@@ -105,6 +106,29 @@ export class AuthService {
     await this.prisma.user.update({ where: { id: userId }, data: { passwordHash } });
 
     return { message: 'Senha alterada com sucesso.' };
+  }
+
+  async changeEmail(userId: string, dto: ChangeEmailDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+
+    const valid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    if (!valid) throw new BadRequestException('Senha atual incorreta');
+
+    if (dto.newEmail === user.email) throw new BadRequestException('Esse já é o seu e-mail atual.');
+
+    const existing = await this.prisma.user.findUnique({ where: { email: dto.newEmail } });
+    if (existing) throw new ConflictException('E-mail já cadastrado');
+
+    // Um link de redefinição de senha pendente foi enviado ao e-mail antigo: invalida.
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: { email: dto.newEmail, resetPasswordToken: null, resetPasswordExpires: null },
+    });
+
+    // O token novo carrega o e-mail atualizado no payload.
+    const token = this.signToken(updated.id, updated.email, updated.role);
+    return { email: updated.email, token };
   }
 
   private hashToken(token: string) {

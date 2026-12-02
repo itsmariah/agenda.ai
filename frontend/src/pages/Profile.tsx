@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../lib/api';
+import api, { apiErrorMessage } from '../lib/api';
 import { resizeImage } from '../lib/resizeImage';
 import { useAuthStore } from '../store/auth.store';
-import { Button, Card, ConfirmDialog, Field, Input, PageHeader } from '../components/ui';
+import { Button, Card, ConfirmDialog, Field, Input, PageHeader, PasswordInput } from '../components/ui';
 
 export default function Profile() {
-  const { user, updateUser, logout } = useAuthStore();
+  const { user, updateUser, login, logout } = useAuthStore();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -21,6 +21,12 @@ export default function Profile() {
 
   const [avatarError, setAvatarError] = useState('');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  const [newEmail, setNewEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [emailSuccess, setEmailSuccess] = useState('');
+  const [savingEmail, setSavingEmail] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -100,6 +106,25 @@ export default function Profile() {
     }
   }
 
+  async function handleEmailSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setEmailError('');
+    setEmailSuccess('');
+    setSavingEmail(true);
+    try {
+      const { data } = await api.post('/auth/change-email', { newEmail, currentPassword: emailPassword });
+      // Guarda o token novo (com o e-mail atualizado) junto com o usuário.
+      login(data.token, { ...user!, email: data.email });
+      setEmailSuccess(`E-mail alterado para ${data.email}. Use-o no próximo login.`);
+      setNewEmail('');
+      setEmailPassword('');
+    } catch (err) {
+      setEmailError(apiErrorMessage(err, 'Erro ao alterar e-mail.'));
+    } finally {
+      setSavingEmail(false);
+    }
+  }
+
   async function handleDeleteAccount() {
     setDeletingAccount(true);
     try {
@@ -158,9 +183,6 @@ export default function Profile() {
           <Field label="Nome">
             <Input value={name} onChange={(e) => setName(e.target.value)} required />
           </Field>
-          <Field label="E-mail">
-            <Input value={user?.email ?? ''} disabled />
-          </Field>
           <Field label="Telefone">
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" />
           </Field>
@@ -175,11 +197,45 @@ export default function Profile() {
       </Card>
 
       <Card>
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100">Alterar e-mail</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1 mb-4">
+          E-mail atual: <span className="font-medium text-gray-700 dark:text-slate-300">{user?.email}</span>
+        </p>
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
+          <Field label="Novo e-mail">
+            <Input
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              required
+              autoComplete="email"
+              placeholder="seu@email.com"
+            />
+          </Field>
+          <Field label="Senha atual (para confirmar)">
+            <PasswordInput
+              value={emailPassword}
+              onChange={(e) => setEmailPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              placeholder="••••••••"
+            />
+          </Field>
+
+          {emailError && <p className="text-red-500 dark:text-red-400 text-sm">{emailError}</p>}
+          {emailSuccess && <p className="text-green-600 dark:text-green-400 text-sm">{emailSuccess}</p>}
+
+          <Button type="submit" loading={savingEmail} loadingText="Salvando...">
+            Alterar e-mail
+          </Button>
+        </form>
+      </Card>
+
+      <Card>
         <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Alterar senha</h2>
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <Field label="Senha atual">
-            <Input
-              type="password"
+            <PasswordInput
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
@@ -187,8 +243,7 @@ export default function Profile() {
             />
           </Field>
           <Field label="Nova senha">
-            <Input
-              type="password"
+            <PasswordInput
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
@@ -196,8 +251,7 @@ export default function Profile() {
             />
           </Field>
           <Field label="Confirmar nova senha">
-            <Input
-              type="password"
+            <PasswordInput
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
