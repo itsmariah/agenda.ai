@@ -11,7 +11,8 @@
     "build:electron": "tsc -p electron/tsconfig.json && electron-builder build",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run start:dev --prefix backend",
-    "db:start": "node scripts/db-start.mjs"
+    "db:start": "node scripts/db-start.mjs",
+    "db:migrate": "npm run db:migrate --prefix backend"
   },
   "build": {
     "appId": "com.agendaai.app",
