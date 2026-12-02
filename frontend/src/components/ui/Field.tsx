@@ -9,7 +9,7 @@ interface FieldProps {
 export default function Field({ label, children, className = '' }: FieldProps) {
   return (
     <div className={className}>
-      <label className="text-sm text-gray-600 block mb-1">{label}</label>
+      <label className="text-sm text-gray-600 dark:text-slate-400 block mb-1">{label}</label>
       {children}
     </div>
   );

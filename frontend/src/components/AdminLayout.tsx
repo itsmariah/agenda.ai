@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
 import api from '../lib/api';
-import { Button } from './ui';
+import { Button, ThemeToggle } from './ui';
 
 const links = [
   { to: '/admin', label: '📊 Dashboard', end: true },
@@ -37,21 +37,21 @@ export default function AdminLayout() {
   if (checking) return null;
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-50 dark:bg-slate-950">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 shadow-sm flex flex-col">
-        <div className="p-6 border-b border-gray-200">
-          <Link to="/admin" className="text-xl font-bold text-blue-600">
+      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-white/10 shadow-sm flex flex-col">
+        <div className="p-6 border-b border-gray-200 dark:border-white/10">
+          <Link to="/admin" className="text-xl font-bold text-blue-600 dark:text-blue-400">
             agenda.ai
           </Link>
           <Link
             to="/admin/profile"
-            className="flex items-center gap-2 mt-3 pl-1.5 pr-3 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors"
+            className="flex items-center gap-2 mt-3 pl-1.5 pr-3 py-1.5 rounded-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-white/10 text-xs text-gray-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-400/10 hover:border-blue-200 dark:hover:border-blue-400/30 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
           >
             {user?.avatarUrl ? (
               <img src={user.avatarUrl} alt={user.name} className="w-6 h-6 shrink-0 rounded-full object-cover" />
             ) : (
-              <span className="w-6 h-6 shrink-0 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center">
+              <span className="w-6 h-6 shrink-0 rounded-full bg-blue-100 dark:bg-blue-400/15 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center justify-center">
                 {user?.name?.charAt(0).toUpperCase()}
               </span>
             )}
@@ -67,8 +67,8 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-2 pl-3 pr-3 py-2 border-l-[3px] rounded-r-lg text-sm transition-colors ${
                   isActive
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-medium'
-                    : 'border-transparent text-gray-600 hover:bg-gray-50'
+                    ? 'border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-400/10 text-blue-700 dark:text-blue-300 font-medium'
+                    : 'border-transparent text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-white/5'
                 }`
               }
             >
@@ -76,15 +76,16 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-4 border-t border-gray-200 dark:border-white/10 flex items-center gap-2">
           <Button
             variant="ghost"
             size="none"
             onClick={handleLogout}
-            className="w-full text-left py-2 hover:text-red-600"
+            className="flex-1 text-left py-2 hover:text-red-600 dark:hover:text-red-400"
           >
             Sair
           </Button>
+          <ThemeToggle />
         </div>
       </aside>
 

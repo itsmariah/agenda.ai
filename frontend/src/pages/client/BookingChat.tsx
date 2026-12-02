@@ -62,21 +62,21 @@ export default function BookingChat() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
           {establishment?.name ?? 'Agendar horário'}
         </h1>
         {establishment?.description && (
-          <p className="text-gray-500 text-sm mt-1">{establishment.description}</p>
+          <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">{establishment.description}</p>
         )}
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col" style={{ height: '70vh' }}>
+      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 rounded-2xl shadow-sm overflow-hidden flex flex-col" style={{ height: '70vh' }}>
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 && (
             <div className="text-center mt-12">
               <p className="text-5xl mb-4">👋</p>
-              <p className="text-gray-600 font-medium">Olá! Como posso te ajudar?</p>
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="text-gray-600 dark:text-slate-400 font-medium">Olá! Como posso te ajudar?</p>
+              <p className="text-gray-400 dark:text-slate-500 text-sm mt-1">
                 Diga o que você gostaria de agendar e vou te guiar pelo processo.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 justify-center">
@@ -102,7 +102,7 @@ export default function BookingChat() {
                 className={`max-w-md px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                   msg.role === 'user'
                     ? 'bg-blue-600 text-white rounded-br-sm'
-                    : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                    : 'bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-slate-200 rounded-bl-sm'
                 }`}
               >
                 {msg.content}
@@ -115,12 +115,12 @@ export default function BookingChat() {
               <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs shrink-0">
                 AI
               </div>
-              <div className="bg-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm">
+              <div className="bg-gray-100 dark:bg-white/10 px-4 py-3 rounded-2xl rounded-bl-sm">
                 <div className="flex gap-1">
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
-                      className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce"
                       style={{ animationDelay: `${i * 0.15}s` }}
                     />
                   ))}
@@ -131,7 +131,7 @@ export default function BookingChat() {
           <div ref={bottomRef} />
         </div>
 
-        <form onSubmit={send} className="p-4 border-t border-gray-200 flex gap-3">
+        <form onSubmit={send} className="p-4 border-t border-gray-200 dark:border-white/10 flex gap-3">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}

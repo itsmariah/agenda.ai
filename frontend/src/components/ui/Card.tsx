@@ -19,14 +19,14 @@ export default function Card({
   children,
   ...rest
 }: CardProps) {
-  const activeClasses = active ? 'border-gray-200' : 'border-gray-100 opacity-50';
+  const activeClasses = active ? 'border-gray-200 dark:border-white/10' : 'border-gray-100 dark:border-white/5 opacity-50';
   const hoverClasses = hoverable
-    ? 'hover:border-blue-300 hover:shadow-md transition-all group'
+    ? 'hover:border-blue-300 dark:hover:border-blue-400/40 hover:shadow-md transition-all group'
     : '';
 
   return (
     <div
-      className={`bg-white rounded-xl border shadow-sm ${activeClasses} ${hoverClasses} ${PADDING_CLASSES[padding]} ${className}`}
+      className={`bg-white dark:bg-slate-900 rounded-xl border shadow-sm ${activeClasses} ${hoverClasses} ${PADDING_CLASSES[padding]} ${className}`}
       {...rest}
     >
       {children}

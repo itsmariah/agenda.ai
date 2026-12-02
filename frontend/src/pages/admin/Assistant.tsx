@@ -48,9 +48,9 @@ export default function Assistant() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-6 border-b border-gray-200 bg-white">
-        <h1 className="text-xl font-bold text-gray-900">🤖 Assistente IA</h1>
-        <p className="text-sm text-gray-500 mt-1">
+      <div className="p-6 border-b border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">🤖 Assistente IA</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
           Pergunte qualquer coisa sobre o seu estabelecimento.
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function Assistant() {
         {messages.length === 0 && (
           <div className="text-center mt-16">
             <p className="text-4xl mb-4">🤖</p>
-            <p className="text-gray-500 text-sm">
+            <p className="text-gray-500 dark:text-slate-400 text-sm">
               Olá! Pergunte sobre agendamentos, faturamento, funcionários ou qualquer dado do seu
               negócio.
             </p>
@@ -83,7 +83,7 @@ export default function Assistant() {
               className={`max-w-2xl px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user'
                   ? 'bg-blue-600 text-white rounded-br-sm'
-                  : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
+                  : 'bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 text-gray-800 dark:text-slate-200 rounded-bl-sm'
               }`}
             >
               {msg.content}
@@ -93,12 +93,12 @@ export default function Assistant() {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-white border border-gray-200 px-4 py-3 rounded-2xl rounded-bl-sm">
+            <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 px-4 py-3 rounded-2xl rounded-bl-sm">
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce"
                     style={{ animationDelay: `${i * 0.15}s` }}
                   />
                 ))}
@@ -109,7 +109,7 @@ export default function Assistant() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="p-4 border-t border-gray-200 bg-white flex gap-3">
+      <form onSubmit={send} className="p-4 border-t border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 flex gap-3">
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}

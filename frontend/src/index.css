@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Ativa a variante `dark:` por classe (em vez de prefers-color-scheme), já
+   que o tema é controlado manualmente pelo usuário e sempre inicia escuro. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Cor de marca pinada na escala blue atual do Tailwind — trocar a marca no
      futuro vira uma edição só aqui, em vez de find/replace no app inteiro. */
@@ -10,10 +14,32 @@
   --color-blue-500: oklch(62.3% 0.214 259.815);
   --color-blue-600: oklch(54.6% 0.245 262.881);
   --color-blue-700: oklch(48.8% 0.243 264.376);
+
+  /* Acento de marca (violeta) — cor padrão de botões e destaques em ambos
+     os temas; hue vizinho ao azul, mantém a paleta coesa e "fria". */
+  --color-accent-50: oklch(97% 0.014 300);
+  --color-accent-100: oklch(93% 0.032 300);
+  --color-accent-200: oklch(87% 0.06 300);
+  --color-accent-300: oklch(85% 0.09 300);
+  --color-accent-400: oklch(76% 0.15 300);
+  --color-accent-500: oklch(66% 0.20 300);
+  --color-accent-600: oklch(56% 0.20 300);
+  --color-accent-700: oklch(48% 0.19 300);
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Inputs nativos (date/time/select), scrollbars e o fundo além do conteúdo
+   acompanham o tema. */
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  background-color: var(--color-slate-950);
 }
 
 body {

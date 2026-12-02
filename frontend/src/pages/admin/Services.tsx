@@ -60,8 +60,8 @@ export default function Services() {
       />
 
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 space-y-4">
-          <h2 className="font-semibold text-gray-800">Novo serviço</h2>
+        <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 rounded-xl shadow-sm p-6 mb-6 space-y-4">
+          <h2 className="font-semibold text-gray-800 dark:text-slate-200">Novo serviço</h2>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Nome">
               <Input value={form.name} onChange={(e) => set('name', e.target.value)} required />
@@ -97,7 +97,7 @@ export default function Services() {
               type="button"
               variant="ghost"
               onClick={() => setShowForm(false)}
-              className="text-gray-600 hover:text-gray-900"
+              className="text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
             >
               Cancelar
             </Button>
@@ -109,9 +109,9 @@ export default function Services() {
         {services.map((s) => (
           <Card key={s.id} padding="sm" active={s.active} className="flex items-center gap-4">
             <div className="flex-1">
-              <p className="font-medium text-gray-900">{s.name}</p>
-              {s.description && <p className="text-sm text-gray-500">{s.description}</p>}
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="font-medium text-gray-900 dark:text-slate-100">{s.name}</p>
+              {s.description && <p className="text-sm text-gray-500 dark:text-slate-400">{s.description}</p>}
+              <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">
                 {s.durationMinutes} min · R$ {Number(s.price).toFixed(2)}
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function Services() {
           </Card>
         ))}
         {services.length === 0 && (
-          <p className="text-center text-gray-400 mt-12">Nenhum serviço cadastrado ainda.</p>
+          <p className="text-center text-gray-400 dark:text-slate-500 mt-12">Nenhum serviço cadastrado ainda.</p>
         )}
       </div>
     </div>

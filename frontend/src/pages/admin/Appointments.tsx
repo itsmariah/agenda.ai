@@ -44,7 +44,7 @@ export default function Appointments() {
       />
 
       {appointments.length === 0 ? (
-        <div className="text-center mt-16 text-gray-400">
+        <div className="text-center mt-16 text-gray-400 dark:text-slate-500">
           <p className="text-4xl mb-3">📅</p>
           <p>Nenhum agendamento neste dia.</p>
         </div>
@@ -52,18 +52,18 @@ export default function Appointments() {
         <div className="space-y-3">
           {appointments.map((a) => (
             <Card key={a.id} padding="sm" className="flex items-center gap-4">
-              <div className="text-sm font-medium text-gray-500 w-20 shrink-0 text-center">
+              <div className="text-sm font-medium text-gray-500 dark:text-slate-400 w-20 shrink-0 text-center">
                 <p>{new Date(a.startTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>
                 <p className="text-xs">{new Date(a.endTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900">{a.client.name}</p>
-                <p className="text-sm text-gray-500">
+                <p className="font-medium text-gray-900 dark:text-slate-100">{a.client.name}</p>
+                <p className="text-sm text-gray-500 dark:text-slate-400">
                   {a.service.name} · {a.employee.name}
                 </p>
-                {a.notes && <p className="text-xs text-gray-400 mt-1 italic">"{a.notes}"</p>}
+                {a.notes && <p className="text-xs text-gray-400 dark:text-slate-500 mt-1 italic">"{a.notes}"</p>}
               </div>
-              <p className="text-sm font-semibold text-gray-700 shrink-0">
+              <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 shrink-0">
                 R$ {Number(a.service.price).toFixed(2)}
               </p>
               <select

@@ -55,8 +55,8 @@ export default function Employees() {
       />
 
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 space-y-4">
-          <h2 className="font-semibold text-gray-800">Novo funcionário</h2>
+        <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 rounded-xl shadow-sm p-6 mb-6 space-y-4">
+          <h2 className="font-semibold text-gray-800 dark:text-slate-200">Novo funcionário</h2>
           <div className="grid grid-cols-3 gap-4">
             {[
               { label: 'Nome', field: 'name', required: true },
@@ -74,11 +74,11 @@ export default function Employees() {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-700 mb-2">Horário de trabalho</p>
+            <p className="text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">Horário de trabalho</p>
             <div className="space-y-2">
               {form.schedules.map((s, i) => (
                 <div key={s.dayOfWeek} className="flex items-center gap-3">
-                  <span className="text-sm text-gray-600 w-8">{DAY_PT[s.dayOfWeek]}</span>
+                  <span className="text-sm text-gray-600 dark:text-slate-400 w-8">{DAY_PT[s.dayOfWeek]}</span>
                   <input
                     type="time"
                     value={s.startTime}
@@ -90,9 +90,9 @@ export default function Employees() {
                         ),
                       }))
                     }
-                    className="px-2 py-1 border border-gray-300 rounded text-sm"
+                    className="px-2 py-1 border border-gray-300 dark:border-white/15 rounded text-sm"
                   />
-                  <span className="text-gray-400 text-sm">às</span>
+                  <span className="text-gray-400 dark:text-slate-500 text-sm">às</span>
                   <input
                     type="time"
                     value={s.endTime}
@@ -104,7 +104,7 @@ export default function Employees() {
                         ),
                       }))
                     }
-                    className="px-2 py-1 border border-gray-300 rounded text-sm"
+                    className="px-2 py-1 border border-gray-300 dark:border-white/15 rounded text-sm"
                   />
                 </div>
               ))}
@@ -119,7 +119,7 @@ export default function Employees() {
               type="button"
               variant="ghost"
               onClick={() => setShowForm(false)}
-              className="text-gray-600 hover:text-gray-900"
+              className="text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
             >
               Cancelar
             </Button>
@@ -131,16 +131,16 @@ export default function Employees() {
         {employees.map((emp) => (
           <Card key={emp.id} padding="sm">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-semibold text-sm">
+              <div className="w-10 h-10 bg-blue-100 dark:bg-blue-400/15 rounded-full flex items-center justify-center text-blue-700 dark:text-blue-300 font-semibold text-sm">
                 {emp.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="flex-1">
-                <p className="font-medium text-gray-900">{emp.name}</p>
-                <p className="text-sm text-gray-500">{emp.email ?? emp.phone ?? '—'}</p>
+                <p className="font-medium text-gray-900 dark:text-slate-100">{emp.name}</p>
+                <p className="text-sm text-gray-500 dark:text-slate-400">{emp.email ?? emp.phone ?? '—'}</p>
               </div>
               <div className="flex gap-1">
                 {emp.schedules.map((s) => (
-                  <span key={s.dayOfWeek} className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                  <span key={s.dayOfWeek} className="text-xs bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-slate-400 px-1.5 py-0.5 rounded">
                     {DAY_PT[s.dayOfWeek]}
                   </span>
                 ))}
@@ -149,7 +149,7 @@ export default function Employees() {
           </Card>
         ))}
         {employees.length === 0 && (
-          <p className="text-center text-gray-400 mt-12">Nenhum funcionário cadastrado ainda.</p>
+          <p className="text-center text-gray-400 dark:text-slate-500 mt-12">Nenhum funcionário cadastrado ainda.</p>
         )}
       </div>
     </div>

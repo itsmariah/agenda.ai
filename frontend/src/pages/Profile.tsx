@@ -121,13 +121,13 @@ export default function Profile() {
           {user?.avatarUrl ? (
             <img src={user.avatarUrl} alt={user.name} className="w-16 h-16 rounded-full object-cover" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-700 text-xl font-semibold flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-400/15 text-blue-700 dark:text-blue-300 text-xl font-semibold flex items-center justify-center">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
           )}
           {uploadingAvatar && (
-            <div className="absolute inset-0 rounded-full bg-white/70 flex items-center justify-center">
-              <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <div className="absolute inset-0 rounded-full bg-white/70 dark:bg-slate-900/70 flex items-center justify-center">
+              <div className="w-5 h-5 border-2 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin" />
             </div>
           )}
         </div>
@@ -148,25 +148,25 @@ export default function Profile() {
           >
             Trocar foto
           </Button>
-          {avatarError && <p className="text-red-500 text-sm mt-2">{avatarError}</p>}
+          {avatarError && <p className="text-red-500 dark:text-red-400 text-sm mt-2">{avatarError}</p>}
         </div>
       </Card>
 
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-4">Meus dados</h2>
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Meus dados</h2>
         <form onSubmit={handleProfileSubmit} className="space-y-4">
           <Field label="Nome">
             <Input value={name} onChange={(e) => setName(e.target.value)} required />
           </Field>
           <Field label="E-mail">
-            <Input value={user?.email ?? ''} disabled className="bg-gray-50 text-gray-500" />
+            <Input value={user?.email ?? ''} disabled />
           </Field>
           <Field label="Telefone">
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" />
           </Field>
 
-          {profileError && <p className="text-red-500 text-sm">{profileError}</p>}
-          {profileSuccess && <p className="text-green-600 text-sm">{profileSuccess}</p>}
+          {profileError && <p className="text-red-500 dark:text-red-400 text-sm">{profileError}</p>}
+          {profileSuccess && <p className="text-green-600 dark:text-green-400 text-sm">{profileSuccess}</p>}
 
           <Button type="submit" loading={savingProfile} loadingText="Salvando...">
             Salvar dados
@@ -175,7 +175,7 @@ export default function Profile() {
       </Card>
 
       <Card>
-        <h2 className="font-semibold text-gray-900 mb-4">Alterar senha</h2>
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Alterar senha</h2>
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <Field label="Senha atual">
             <Input
@@ -205,8 +205,8 @@ export default function Profile() {
             />
           </Field>
 
-          {passwordError && <p className="text-red-500 text-sm">{passwordError}</p>}
-          {passwordSuccess && <p className="text-green-600 text-sm">{passwordSuccess}</p>}
+          {passwordError && <p className="text-red-500 dark:text-red-400 text-sm">{passwordError}</p>}
+          {passwordSuccess && <p className="text-green-600 dark:text-green-400 text-sm">{passwordSuccess}</p>}
 
           <Button type="submit" loading={savingPassword} loadingText="Salvando...">
             Alterar senha
@@ -216,8 +216,8 @@ export default function Profile() {
 
       {user?.role === 'CLIENT' && (
         <Card>
-          <h2 className="font-semibold text-gray-900">Zona de risco</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="font-semibold text-gray-900 dark:text-slate-100">Zona de risco</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Excluir sua conta apaga permanentemente seu perfil e histórico de agendamentos. Essa
             ação não pode ser desfeita.
           </p>

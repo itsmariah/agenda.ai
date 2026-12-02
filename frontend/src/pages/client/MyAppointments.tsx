@@ -31,11 +31,11 @@ export default function MyAppointments() {
       <Card padding="sm">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-medium text-gray-900">{a.service.name}</p>
-            <p className="text-sm text-gray-500">
+            <p className="font-medium text-gray-900 dark:text-slate-100">{a.service.name}</p>
+            <p className="text-sm text-gray-500 dark:text-slate-400">
               {a.establishment.name} · {a.employee.name}
             </p>
-            <p className="text-sm text-gray-700 mt-1">
+            <p className="text-sm text-gray-700 dark:text-slate-300 mt-1">
               {new Date(a.startTime).toLocaleDateString('pt-BR', {
                 weekday: 'long',
                 day: '2-digit',
@@ -47,11 +47,11 @@ export default function MyAppointments() {
                 minute: '2-digit',
               })}
             </p>
-            {a.notes && <p className="text-xs text-gray-400 italic mt-1">"{a.notes}"</p>}
+            {a.notes && <p className="text-xs text-gray-400 dark:text-slate-500 italic mt-1">"{a.notes}"</p>}
           </div>
           <div className="text-right shrink-0">
             <Badge tone={STATUS_TONES[a.status] ?? 'gray'}>{STATUS_LABELS[a.status]}</Badge>
-            <p className="text-sm font-semibold text-gray-700 mt-2">
+            <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mt-2">
               R$ {Number(a.service.price).toFixed(2)}
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function MyAppointments() {
       <PageHeader align="start" title="Meus agendamentos" className="mb-8" />
 
       {appointments.length === 0 ? (
-        <div className="text-center mt-16 text-gray-400">
+        <div className="text-center mt-16 text-gray-400 dark:text-slate-500">
           <p className="text-4xl mb-3">📅</p>
           <p>Você ainda não tem agendamentos.</p>
         </div>
@@ -73,7 +73,7 @@ export default function MyAppointments() {
         <>
           {upcoming.length > 0 && (
             <section className="mb-8">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+              <h2 className="text-sm font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-3">
                 Próximos
               </h2>
               <div className="space-y-3">
@@ -83,7 +83,7 @@ export default function MyAppointments() {
           )}
           {past.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+              <h2 className="text-sm font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-3">
                 Histórico
               </h2>
               <div className="space-y-3 opacity-70">

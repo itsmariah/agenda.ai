@@ -16,9 +16,9 @@ interface Stats {
 function StatCard({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
   return (
     <Card>
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="text-3xl font-bold text-gray-900 mt-1">{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
+      <p className="text-sm text-gray-500 dark:text-slate-400">{label}</p>
+      <p className="text-3xl font-bold text-gray-900 dark:text-slate-100 mt-1">{value}</p>
+      {sub && <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">{sub}</p>}
     </Card>
   );
 }
@@ -78,31 +78,31 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-2 gap-6 mt-8">
             <Card>
-              <h2 className="font-semibold text-gray-900 mb-4">Serviços mais realizados</h2>
+              <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Serviços mais realizados</h2>
               <ul className="space-y-3">
                 {stats.byService.slice(0, 5).map((s, i) => (
                   <li key={i} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-700">{s.serviceName ?? s.serviceId}</span>
-                    <span className="font-medium text-blue-600">{s.count}x</span>
+                    <span className="text-gray-700 dark:text-slate-300">{s.serviceName ?? s.serviceId}</span>
+                    <span className="font-medium text-blue-600 dark:text-blue-400">{s.count}x</span>
                   </li>
                 ))}
                 {stats.byService.length === 0 && (
-                  <p className="text-sm text-gray-400">Sem dados ainda.</p>
+                  <p className="text-sm text-gray-400 dark:text-slate-500">Sem dados ainda.</p>
                 )}
               </ul>
             </Card>
 
             <Card>
-              <h2 className="font-semibold text-gray-900 mb-4">Funcionários mais ativos</h2>
+              <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Funcionários mais ativos</h2>
               <ul className="space-y-3">
                 {stats.byEmployee.slice(0, 5).map((e, i) => (
                   <li key={i} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-700">{e.employeeName ?? e.employeeId}</span>
-                    <span className="font-medium text-blue-600">{e.count}x</span>
+                    <span className="text-gray-700 dark:text-slate-300">{e.employeeName ?? e.employeeId}</span>
+                    <span className="font-medium text-blue-600 dark:text-blue-400">{e.count}x</span>
                   </li>
                 ))}
                 {stats.byEmployee.length === 0 && (
-                  <p className="text-sm text-gray-400">Sem dados ainda.</p>
+                  <p className="text-sm text-gray-400 dark:text-slate-500">Sem dados ainda.</p>
                 )}
               </ul>
             </Card>
@@ -111,8 +111,8 @@ export default function Dashboard() {
       )}
 
       <Card className="mt-8">
-        <h2 className="font-semibold text-gray-900">Zona de risco</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100">Zona de risco</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
           Excluir o estabelecimento apaga permanentemente serviços, funcionários, agendamentos e
           conversas relacionados. Essa ação não pode ser desfeita.
         </p>
