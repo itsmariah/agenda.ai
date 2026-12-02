@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../lib/api';
-import { Button, Field, Input, ThemeToggle } from '../../components/ui';
+import { Button, Field, PasswordInput, ThemeToggle } from '../../components/ui';
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -53,8 +53,7 @@ export default function ResetPassword() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <Field label="Nova senha">
-              <Input
-                type="password"
+              <PasswordInput
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
@@ -62,8 +61,7 @@ export default function ResetPassword() {
               />
             </Field>
             <Field label="Confirmar nova senha">
-              <Input
-                type="password"
+              <PasswordInput
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../lib/api';
 import { useAuthStore } from '../../store/auth.store';
-import { Button, Field, Input, ThemeToggle } from '../../components/ui';
+import { Button, Field, Input, PasswordInput, ThemeToggle } from '../../components/ui';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
   const [role, setRole] = useState<'CLIENT' | 'ADMIN'>(searchParams.get('as') === 'admin' ? 'ADMIN' : 'CLIENT');
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuthStore();
@@ -20,6 +21,16 @@ export default function Register() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+
+    if (form.password.length < 6) {
+      setError('A senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+    if (form.password !== confirmPassword) {
+      setError('As senhas não coincidem.');
+      return;
+    }
+
     setLoading(true);
     try {
       const { data } = await api.post('/auth/register', { ...form, role });
@@ -65,7 +76,6 @@ export default function Register() {
             { label: 'Nome completo', field: 'name', type: 'text', placeholder: 'Seu nome' },
             { label: 'E-mail', field: 'email', type: 'email', placeholder: 'seu@email.com' },
             { label: 'Telefone', field: 'phone', type: 'tel', placeholder: '(11) 99999-9999' },
-            { label: 'Senha', field: 'password', type: 'password', placeholder: '••••••••' },
           ].map(({ label, field, type, placeholder }) => (
             <Field key={field} label={label}>
               <Input
@@ -77,6 +87,25 @@ export default function Register() {
               />
             </Field>
           ))}
+
+          <Field label="Senha">
+            <PasswordInput
+              value={form.password}
+              onChange={(e) => set('password', e.target.value)}
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+            />
+          </Field>
+          <Field label="Confirmar senha">
+            <PasswordInput
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+            />
+          </Field>
 
           {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 

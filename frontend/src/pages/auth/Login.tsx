@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../lib/api';
 import { useAuthStore } from '../../store/auth.store';
-import { Button, Field, Input, ThemeToggle } from '../../components/ui';
+import { Button, Field, Input, PasswordInput, ThemeToggle } from '../../components/ui';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -47,8 +47,7 @@ export default function Login() {
             />
           </Field>
           <Field label="Senha">
-            <Input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
