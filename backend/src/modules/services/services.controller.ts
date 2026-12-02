@@ -6,6 +6,7 @@ import { CreateServiceDto } from './dto/create-service.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('services')
 @Controller('establishments/:establishmentId/services')
@@ -17,8 +18,8 @@ export class ServicesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Criar serviço no estabelecimento' })
-  create(@Param('establishmentId') estId: string, @Body() dto: CreateServiceDto) {
-    return this.service.create(estId, dto);
+  create(@Param('establishmentId') estId: string, @Body() dto: CreateServiceDto, @CurrentUser() user: any) {
+    return this.service.create(estId, dto, user);
   }
 
   @Get()
@@ -38,8 +39,13 @@ export class ServicesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Atualizar serviço' })
-  update(@Param('id') id: string, @Body() dto: CreateServiceDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('establishmentId') estId: string,
+    @Param('id') id: string,
+    @Body() dto: CreateServiceDto,
+    @CurrentUser() user: any,
+  ) {
+    return this.service.update(estId, id, dto, user);
   }
 
   @Delete(':id')
@@ -47,7 +53,7 @@ export class ServicesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Desativar serviço' })
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  remove(@Param('establishmentId') estId: string, @Param('id') id: string, @CurrentUser() user: any) {
+    return this.service.remove(estId, id, user);
   }
 }

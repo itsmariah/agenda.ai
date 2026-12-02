@@ -2,6 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AppointmentsService } from '../../appointments/appointments.service';
+import type { AuthUser } from '../../../common/establishment-access';
+import { assertEstablishmentAccess } from '../../../common/establishment-access';
 
 const INSIGHTS_SCHEMA = {
   type: 'object',
@@ -54,7 +56,8 @@ export class InsightsService {
     private readonly appointmentsService: AppointmentsService,
   ) {}
 
-  async generate(establishmentId: string): Promise<{ insights: InsightCard[] }> {
+  async generate(establishmentId: string, user: AuthUser): Promise<{ insights: InsightCard[] }> {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
     const [establishment, services, employees, stats] = await Promise.all([
       this.prisma.establishment.findUnique({ where: { id: establishmentId } }),
       this.prisma.service.findMany({

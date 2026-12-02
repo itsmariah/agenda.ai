@@ -1,12 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 
 @Injectable()
 export class EmployeesService {
   constructor(private prisma: PrismaService) {}
 
-  async create(establishmentId: string, dto: CreateEmployeeDto) {
+  async create(establishmentId: string, dto: CreateEmployeeDto, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
     const { schedules, ...employeeData } = dto;
     return this.prisma.employee.create({
       data: {
@@ -36,8 +38,10 @@ export class EmployeesService {
     return employee;
   }
 
-  async update(id: string, dto: Partial<CreateEmployeeDto>) {
-    await this.findOne(id);
+  async update(establishmentId: string, id: string, dto: Partial<CreateEmployeeDto>, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
+    const employee = await this.findOne(id);
+    if (employee.establishmentId !== establishmentId) throw new NotFoundException('Funcionário não encontrado');
     const { schedules, ...rest } = dto;
     return this.prisma.employee.update({
       where: { id },

@@ -1,12 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateServiceDto } from './dto/create-service.dto';
+import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 
 @Injectable()
 export class ServicesService {
   constructor(private prisma: PrismaService) {}
 
-  async create(establishmentId: string, dto: CreateServiceDto) {
+  async create(establishmentId: string, dto: CreateServiceDto, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
     return this.prisma.service.create({
       data: { ...dto, establishmentId },
     });
@@ -24,13 +26,21 @@ export class ServicesService {
     return service;
   }
 
-  async update(id: string, dto: Partial<CreateServiceDto>) {
-    await this.findOne(id);
+  /** Confere o acesso ao estabelecimento e que o serviço pertence a ele. */
+  private async findOwned(establishmentId: string, id: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
+    const service = await this.findOne(id);
+    if (service.establishmentId !== establishmentId) throw new NotFoundException('Serviço não encontrado');
+    return service;
+  }
+
+  async update(establishmentId: string, id: string, dto: Partial<CreateServiceDto>, user: AuthUser) {
+    await this.findOwned(establishmentId, id, user);
     return this.prisma.service.update({ where: { id }, data: dto });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(establishmentId: string, id: string, user: AuthUser) {
+    await this.findOwned(establishmentId, id, user);
     return this.prisma.service.update({ where: { id }, data: { active: false } });
   }
 }

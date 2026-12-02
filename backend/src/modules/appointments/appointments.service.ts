@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { DAY_NAMES, toMinutes } from '../employees/employees.service';
+import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 import { UpdateStatusDto } from './dto/update-status.dto';
 
 @Injectable()
@@ -67,7 +68,9 @@ export class AppointmentsService {
   async findByEstablishment(
     establishmentId: string,
     filters: { date?: string; from?: string; to?: string; status?: string },
+    user: AuthUser,
   ) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user, { allowEmployee: true });
     const where: any = { establishmentId };
     if (filters.status) where.status = filters.status;
 
@@ -107,12 +110,14 @@ export class AppointmentsService {
     });
   }
 
-  async updateStatus(id: string, dto: UpdateStatusDto) {
+  async updateStatus(id: string, dto: UpdateStatusDto, user: AuthUser) {
     const appointment = await this.prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new NotFoundException('Agendamento não encontrado');
+    await assertEstablishmentAccess(this.prisma, appointment.establishmentId, user, { allowEmployee: true });
     return this.prisma.appointment.update({ where: { id }, data: { status: dto.status } });
   }
 
+  /** Sem checagem de acesso: também é usado internamente pelos Insights. Use getStatsFor na API. */
   async getStats(establishmentId: string) {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -211,19 +216,14 @@ export class AppointmentsService {
     };
   }
 
-  /** Garante que o estabelecimento pertence ao usuário logado (dados pessoais de clientes). */
-  private async assertOwner(establishmentId: string, userId: string) {
-    const est = await this.prisma.establishment.findUnique({
-      where: { id: establishmentId },
-      select: { ownerId: true },
-    });
-    if (!est) throw new NotFoundException('Estabelecimento não encontrado');
-    if (est.ownerId !== userId) throw new ForbiddenException();
+  async getStatsFor(establishmentId: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
+    return this.getStats(establishmentId);
   }
 
   /** Clientes que já agendaram no estabelecimento, com totais de visitas e gastos. */
-  async getClients(establishmentId: string, userId: string) {
-    await this.assertOwner(establishmentId, userId);
+  async getClients(establishmentId: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
 
     const appts = await this.prisma.appointment.findMany({
       where: { establishmentId },
@@ -290,8 +290,8 @@ export class AppointmentsService {
   }
 
   /** Histórico de agendamentos de um cliente no estabelecimento (mais recentes primeiro). */
-  async getClientHistory(establishmentId: string, clientId: string, userId: string) {
-    await this.assertOwner(establishmentId, userId);
+  async getClientHistory(establishmentId: string, clientId: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
     return this.prisma.appointment.findMany({
       where: { establishmentId, clientId },
       include: {

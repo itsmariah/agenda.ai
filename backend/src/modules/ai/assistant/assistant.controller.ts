@@ -23,6 +23,6 @@ export class AssistantController {
     @CurrentUser() user: any,
     @Body() dto: ChatMessageDto,
   ) {
-    return this.service.chat(establishmentId, user.id, dto.message, dto.conversationId);
+    return this.service.chat(establishmentId, user, dto.message, dto.conversationId);
   }
 }

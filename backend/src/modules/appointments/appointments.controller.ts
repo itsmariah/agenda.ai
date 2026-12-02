@@ -36,12 +36,13 @@ export class AppointmentsController {
   @ApiQuery({ name: 'status', required: false })
   findByEstablishment(
     @Param('establishmentId') estId: string,
+    @CurrentUser() user: any,
     @Query('date') date?: string,
     @Query('from') from?: string,
     @Query('to') to?: string,
     @Query('status') status?: string,
   ) {
-    return this.service.findByEstablishment(estId, { date, from, to, status });
+    return this.service.findByEstablishment(estId, { date, from, to, status }, user);
   }
 
   @Get('establishment/:establishmentId/clients')
@@ -49,7 +50,7 @@ export class AppointmentsController {
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Clientes do estabelecimento, com visitas e gastos (apenas o dono)' })
   getClients(@Param('establishmentId') estId: string, @CurrentUser() user: any) {
-    return this.service.getClients(estId, user.id);
+    return this.service.getClients(estId, user);
   }
 
   @Get('establishment/:establishmentId/clients/:clientId')
@@ -61,7 +62,7 @@ export class AppointmentsController {
     @Param('clientId') clientId: string,
     @CurrentUser() user: any,
   ) {
-    return this.service.getClientHistory(estId, clientId, user.id);
+    return this.service.getClientHistory(estId, clientId, user);
   }
 
   @Get('my')
@@ -74,15 +75,15 @@ export class AppointmentsController {
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN, Role.EMPLOYEE)
   @ApiOperation({ summary: 'Atualizar status do agendamento' })
-  updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
-    return this.service.updateStatus(id, dto);
+  updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto, @CurrentUser() user: any) {
+    return this.service.updateStatus(id, dto, user);
   }
 
   @Get('establishment/:establishmentId/stats')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Estatísticas do estabelecimento (para IA de Insights)' })
-  getStats(@Param('establishmentId') estId: string) {
-    return this.service.getStats(estId);
+  getStats(@Param('establishmentId') estId: string, @CurrentUser() user: any) {
+    return this.service.getStatsFor(estId, user);
   }
 }

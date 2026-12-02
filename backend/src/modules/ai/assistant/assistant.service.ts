@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
+import type { AuthUser } from '../../../common/establishment-access';
+import { assertEstablishmentAccess } from '../../../common/establishment-access';
 
 @Injectable()
 export class AssistantService {
@@ -8,7 +10,9 @@ export class AssistantService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async chat(establishmentId: string, userId: string, message: string, conversationId?: string) {
+  async chat(establishmentId: string, user: AuthUser, message: string, conversationId?: string) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
+    const userId = user.id;
     const [establishment, services, employees] = await Promise.all([
       this.prisma.establishment.findUnique({ where: { id: establishmentId } }),
       this.prisma.service.findMany({ where: { establishmentId, active: true } }),
@@ -23,8 +27,9 @@ export class AssistantService {
     ]);
 
     let conversation = conversationId
-      ? await this.prisma.conversation.findUnique({
-          where: { id: conversationId },
+      ? await this.prisma.conversation.findFirst({
+          // Só retoma conversas do próprio usuário neste estabelecimento.
+          where: { id: conversationId, userId, establishmentId, context: 'ASSISTANT' },
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         })
       : null;

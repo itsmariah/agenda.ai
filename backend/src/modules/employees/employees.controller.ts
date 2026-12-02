@@ -6,6 +6,7 @@ import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('employees')
 @Controller('establishments/:establishmentId/employees')
@@ -17,8 +18,8 @@ export class EmployeesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Cadastrar funcionário' })
-  create(@Param('establishmentId') estId: string, @Body() dto: CreateEmployeeDto) {
-    return this.service.create(estId, dto);
+  create(@Param('establishmentId') estId: string, @Body() dto: CreateEmployeeDto, @CurrentUser() user: any) {
+    return this.service.create(estId, dto, user);
   }
 
   @Get()
@@ -38,8 +39,13 @@ export class EmployeesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Atualizar funcionário' })
-  update(@Param('id') id: string, @Body() dto: CreateEmployeeDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('establishmentId') estId: string,
+    @Param('id') id: string,
+    @Body() dto: CreateEmployeeDto,
+    @CurrentUser() user: any,
+  ) {
+    return this.service.update(estId, id, dto, user);
   }
 
   @Get(':id/slots')

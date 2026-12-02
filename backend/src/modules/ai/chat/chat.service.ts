@@ -65,8 +65,9 @@ export class ChatService {
     });
 
     let conversation = conversationId
-      ? await this.prisma.conversation.findUnique({
-          where: { id: conversationId },
+      ? await this.prisma.conversation.findFirst({
+          // Só retoma conversas do próprio cliente neste estabelecimento.
+          where: { id: conversationId, userId: clientId, establishmentId, context: 'CLIENT' },
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         })
       : null;
