@@ -44,6 +44,26 @@ export class AppointmentsController {
     return this.service.findByEstablishment(estId, { date, from, to, status });
   }
 
+  @Get('establishment/:establishmentId/clients')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Clientes do estabelecimento, com visitas e gastos (apenas o dono)' })
+  getClients(@Param('establishmentId') estId: string, @CurrentUser() user: any) {
+    return this.service.getClients(estId, user.id);
+  }
+
+  @Get('establishment/:establishmentId/clients/:clientId')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Histórico de um cliente no estabelecimento (apenas o dono)' })
+  getClientHistory(
+    @Param('establishmentId') estId: string,
+    @Param('clientId') clientId: string,
+    @CurrentUser() user: any,
+  ) {
+    return this.service.getClientHistory(estId, clientId, user.id);
+  }
+
   @Get('my')
   @ApiOperation({ summary: 'Meus agendamentos (cliente)' })
   findMine(@CurrentUser() user: any) {

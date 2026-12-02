@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { DAY_NAMES, toMinutes } from '../employees/employees.service';
@@ -209,5 +209,96 @@ export class AppointmentsService {
         count: g._count,
       })),
     };
+  }
+
+  /** Garante que o estabelecimento pertence ao usuário logado (dados pessoais de clientes). */
+  private async assertOwner(establishmentId: string, userId: string) {
+    const est = await this.prisma.establishment.findUnique({
+      where: { id: establishmentId },
+      select: { ownerId: true },
+    });
+    if (!est) throw new NotFoundException('Estabelecimento não encontrado');
+    if (est.ownerId !== userId) throw new ForbiddenException();
+  }
+
+  /** Clientes que já agendaram no estabelecimento, com totais de visitas e gastos. */
+  async getClients(establishmentId: string, userId: string) {
+    await this.assertOwner(establishmentId, userId);
+
+    const appts = await this.prisma.appointment.findMany({
+      where: { establishmentId },
+      select: {
+        startTime: true,
+        status: true,
+        service: { select: { price: true } },
+        client: { select: { id: true, name: true, email: true, phone: true, avatarUrl: true } },
+      },
+      orderBy: { startTime: 'asc' },
+    });
+
+    const now = new Date();
+    const clients = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        email: string;
+        phone: string | null;
+        avatarUrl: string | null;
+        totalAppointments: number;
+        completed: number;
+        cancelled: number;
+        noShow: number;
+        totalSpent: number;
+        firstAppointment: Date;
+        lastVisit: Date | null;
+        nextAppointment: Date | null;
+      }
+    >();
+
+    for (const a of appts) {
+      let c = clients.get(a.client.id);
+      if (!c) {
+        c = {
+          ...a.client,
+          totalAppointments: 0,
+          completed: 0,
+          cancelled: 0,
+          noShow: 0,
+          totalSpent: 0,
+          firstAppointment: a.startTime,
+          lastVisit: null,
+          nextAppointment: null,
+        };
+        clients.set(a.client.id, c);
+      }
+      c.totalAppointments++;
+      if (a.status === 'COMPLETED') {
+        c.completed++;
+        c.totalSpent += Number(a.service.price);
+        c.lastVisit = a.startTime; // lista em ordem crescente: o último sobrescreve
+      } else if (a.status === 'CANCELLED') {
+        c.cancelled++;
+      } else if (a.status === 'NO_SHOW') {
+        c.noShow++;
+      } else if (a.startTime > now && !c.nextAppointment) {
+        c.nextAppointment = a.startTime; // primeiro futuro = o mais próximo
+      }
+    }
+
+    return [...clients.values()];
+  }
+
+  /** Histórico de agendamentos de um cliente no estabelecimento (mais recentes primeiro). */
+  async getClientHistory(establishmentId: string, clientId: string, userId: string) {
+    await this.assertOwner(establishmentId, userId);
+    return this.prisma.appointment.findMany({
+      where: { establishmentId, clientId },
+      include: {
+        employee: { select: { id: true, name: true } },
+        service: { select: { name: true, price: true } },
+      },
+      orderBy: { startTime: 'desc' },
+    });
   }
 }

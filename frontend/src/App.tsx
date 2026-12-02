@@ -16,6 +16,7 @@ import Appointments from './pages/admin/Appointments';
 import Services from './pages/admin/Services';
 import Employees from './pages/admin/Employees';
 import Settings from './pages/admin/Settings';
+import Clients from './pages/admin/Clients';
 import ClientHome from './pages/client/ClientHome';
 import BookingChat from './pages/client/BookingChat';
 import ManualBooking from './pages/client/ManualBooking';
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/admin/employees" element={<Employees />} />
             <Route path="/admin/profile" element={<Profile />} />
             <Route path="/admin/settings" element={<Settings />} />
+            <Route path="/admin/clients" element={<Clients />} />
           </Route>
         </Route>
 
