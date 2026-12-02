@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
+import { DAY_NAMES, toMinutes } from '../employees/employees.service';
 import { UpdateStatusDto } from './dto/update-status.dto';
 
 @Injectable()
@@ -8,11 +9,33 @@ export class AppointmentsService {
   constructor(private prisma: PrismaService) {}
 
   async create(establishmentId: string, clientId: string, dto: CreateAppointmentDto) {
-    const service = await this.prisma.service.findUnique({ where: { id: dto.serviceId } });
-    if (!service) throw new NotFoundException('Serviço não encontrado');
+    const [service, employee] = await Promise.all([
+      this.prisma.service.findUnique({ where: { id: dto.serviceId } }),
+      this.prisma.employee.findUnique({ where: { id: dto.employeeId }, include: { schedules: true } }),
+    ]);
+    if (!service || service.establishmentId !== establishmentId || !service.active) {
+      throw new NotFoundException('Serviço não encontrado');
+    }
+    if (!employee || employee.establishmentId !== establishmentId || !employee.active) {
+      throw new NotFoundException('Profissional não encontrado');
+    }
 
     const startTime = new Date(dto.startTime);
     const endTime = new Date(startTime.getTime() + service.durationMinutes * 60000);
+    if (startTime <= new Date()) throw new BadRequestException('Escolha um horário futuro.');
+
+    // O atendimento precisa caber inteiro no expediente do profissional naquele dia.
+    const schedule = employee.schedules.find((s) => s.dayOfWeek === DAY_NAMES[startTime.getDay()]);
+    const startMin = startTime.getHours() * 60 + startTime.getMinutes();
+    const sameDay = endTime.getDate() === startTime.getDate();
+    if (
+      !schedule ||
+      !sameDay ||
+      startMin < toMinutes(schedule.startTime) ||
+      startMin + service.durationMinutes > toMinutes(schedule.endTime)
+    ) {
+      throw new BadRequestException('O profissional não atende nesse horário.');
+    }
 
     const conflict = await this.prisma.appointment.findFirst({
       where: {

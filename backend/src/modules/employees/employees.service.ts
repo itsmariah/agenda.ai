@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 
@@ -47,34 +47,43 @@ export class EmployeesService {
   }
 
   async getAvailableSlots(employeeId: string, serviceId: string, date: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) {
+      throw new BadRequestException('Data inválida. Use o formato AAAA-MM-DD.');
+    }
+
     const employee = await this.findOne(employeeId);
+    if (!employee.active) return [];
     const service = await this.prisma.service.findUnique({ where: { id: serviceId } });
     if (!service) throw new NotFoundException('Serviço não encontrado');
 
-    const targetDate = new Date(date);
-    const dayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-    const dayOfWeek = dayNames[targetDate.getDay()];
+    // Meia-noite no horário local. new Date('AAAA-MM-DD') seria meia-noite UTC,
+    // que no Brasil cai no dia anterior e trocaria o dia da semana.
+    const dayStart = new Date(`${date}T00:00:00`);
+    const nextDay = new Date(dayStart);
+    nextDay.setDate(nextDay.getDate() + 1);
 
-    const schedule = employee.schedules.find((s) => s.dayOfWeek === dayOfWeek);
+    const schedule = employee.schedules.find((s) => s.dayOfWeek === DAY_NAMES[dayStart.getDay()]);
     if (!schedule) return [];
 
     const existingAppointments = await this.prisma.appointment.findMany({
       where: {
         employeeId,
-        startTime: { gte: new Date(`${date}T00:00:00`), lt: new Date(`${date}T23:59:59`) },
+        startTime: { lt: nextDay },
+        endTime: { gt: dayStart },
         status: { notIn: ['CANCELLED'] },
       },
       orderBy: { startTime: 'asc' },
     });
 
+    const now = new Date();
     const slots: string[] = [];
-    const [startH, startM] = schedule.startTime.split(':').map(Number);
-    const [endH, endM] = schedule.endTime.split(':').map(Number);
-    const startMinutes = startH * 60 + startM;
-    const endMinutes = endH * 60 + endM;
+    const startMinutes = toMinutes(schedule.startTime);
+    const endMinutes = toMinutes(schedule.endTime);
 
     for (let m = startMinutes; m + service.durationMinutes <= endMinutes; m += service.durationMinutes) {
-      const slotStart = new Date(`${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`);
+      const slotStart = new Date(dayStart);
+      slotStart.setMinutes(m);
+      if (slotStart <= now) continue;
       const slotEnd = new Date(slotStart.getTime() + service.durationMinutes * 60000);
 
       const conflict = existingAppointments.some(
@@ -85,4 +94,12 @@ export class EmployeesService {
 
     return slots;
   }
+}
+
+export const DAY_NAMES = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'] as const;
+
+/** "08:30" -> 510 */
+export function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
 }

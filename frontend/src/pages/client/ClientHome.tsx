@@ -49,7 +49,7 @@ export default function ClientHome() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-accent-600 dark:text-accent-400 text-sm font-medium">
-                Agendar via IA →
+                Agendar horário →
               </div>
             </Link>
           ))}

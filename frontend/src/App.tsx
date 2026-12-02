@@ -18,6 +18,7 @@ import Employees from './pages/admin/Employees';
 import Settings from './pages/admin/Settings';
 import ClientHome from './pages/client/ClientHome';
 import BookingChat from './pages/client/BookingChat';
+import ManualBooking from './pages/client/ManualBooking';
 import MyAppointments from './pages/client/MyAppointments';
 
 export default function App() {
@@ -54,7 +55,8 @@ export default function App() {
         <Route element={<PrivateRoute allowedRoles={['CLIENT']} />}>
           <Route element={<ClientLayout />}>
             <Route path="/client" element={<ClientHome />} />
-            <Route path="/client/book/:estId" element={<BookingChat />} />
+            <Route path="/client/book/:estId" element={<ManualBooking />} />
+            <Route path="/client/book/:estId/ai" element={<BookingChat />} />
             <Route path="/client/appointments" element={<MyAppointments />} />
             <Route path="/client/profile" element={<Profile />} />
           </Route>
