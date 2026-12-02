@@ -113,7 +113,8 @@ export class EmployeesService {
     const startMinutes = toMinutes(schedule.startTime);
     const endMinutes = toMinutes(schedule.endTime);
 
-    for (let m = startMinutes; m + service.durationMinutes <= endMinutes; m += service.durationMinutes) {
+    // Grade fixa a partir do início do expediente: um serviço de 2h pode começar às 9h, e não só às 8h, 10h...
+    for (let m = startMinutes; m + service.durationMinutes <= endMinutes; m += SLOT_STEP_MINUTES) {
       const slotStart = new Date(dayStart);
       slotStart.setMinutes(m);
       if (slotStart <= now) continue;
@@ -130,6 +131,9 @@ export class EmployeesService {
 }
 
 export const DAY_NAMES = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'] as const;
+
+/** Intervalo entre os horários oferecidos, contado a partir do início do expediente. */
+export const SLOT_STEP_MINUTES = 30;
 
 /** "08:30" -> 510 */
 export function toMinutes(hhmm: string): number {

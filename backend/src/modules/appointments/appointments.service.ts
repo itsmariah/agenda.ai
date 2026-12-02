@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
-import { DAY_NAMES, toMinutes } from '../employees/employees.service';
+import { DAY_NAMES, SLOT_STEP_MINUTES, toMinutes } from '../employees/employees.service';
 import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 import { UpdateStatusDto } from './dto/update-status.dto';
 
@@ -36,6 +36,10 @@ export class AppointmentsService {
       startMin + service.durationMinutes > toMinutes(schedule.endTime)
     ) {
       throw new BadRequestException('O profissional não atende nesse horário.');
+    }
+    // Mesma grade oferecida em getAvailableSlots (de 30 em 30 min a partir do início do expediente).
+    if (startTime.getSeconds() !== 0 || (startMin - toMinutes(schedule.startTime)) % SLOT_STEP_MINUTES !== 0) {
+      throw new BadRequestException('Escolha um dos horários disponíveis.');
     }
 
     const conflict = await this.prisma.appointment.findFirst({
