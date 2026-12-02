@@ -31,13 +31,17 @@ export class AppointmentsController {
   @Roles(Role.ADMIN, Role.EMPLOYEE)
   @ApiOperation({ summary: 'Listar agendamentos do estabelecimento' })
   @ApiQuery({ name: 'date', required: false, example: '2026-06-25' })
+  @ApiQuery({ name: 'from', required: false, example: '2026-06-22' })
+  @ApiQuery({ name: 'to', required: false, example: '2026-06-28' })
   @ApiQuery({ name: 'status', required: false })
   findByEstablishment(
     @Param('establishmentId') estId: string,
     @Query('date') date?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
     @Query('status') status?: string,
   ) {
-    return this.service.findByEstablishment(estId, { date, status });
+    return this.service.findByEstablishment(estId, { date, from, to, status });
   }
 
   @Get('my')

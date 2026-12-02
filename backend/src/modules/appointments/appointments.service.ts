@@ -64,14 +64,25 @@ export class AppointmentsService {
     });
   }
 
-  async findByEstablishment(establishmentId: string, filters: { date?: string; status?: string }) {
+  async findByEstablishment(
+    establishmentId: string,
+    filters: { date?: string; from?: string; to?: string; status?: string },
+  ) {
     const where: any = { establishmentId };
     if (filters.status) where.status = filters.status;
-    if (filters.date) {
-      where.startTime = {
-        gte: new Date(`${filters.date}T00:00:00`),
-        lt: new Date(`${filters.date}T23:59:59`),
-      };
+
+    // "date" busca um dia; "from"/"to" buscam um intervalo de dias (ambos inclusivos).
+    const from = filters.date ?? filters.from;
+    const to = filters.date ?? filters.to ?? filters.from;
+    if (from && to) {
+      for (const d of [from, to]) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          throw new BadRequestException('Data inválida. Use o formato AAAA-MM-DD.');
+        }
+      }
+      const end = new Date(`${to}T00:00:00`);
+      end.setDate(end.getDate() + 1);
+      where.startTime = { gte: new Date(`${from}T00:00:00`), lt: end };
     }
     return this.prisma.appointment.findMany({
       where,
