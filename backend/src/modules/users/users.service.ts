@@ -9,6 +9,7 @@ const SAFE_USER_SELECT = {
   email: true,
   phone: true,
   avatarUrl: true,
+  pendingEmail: true,
   role: true,
   createdAt: true,
 } as const;

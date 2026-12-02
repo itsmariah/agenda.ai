@@ -1,12 +1,13 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MailWarning } from 'lucide-react';
 import api, { apiErrorMessage } from '../lib/api';
 import { resizeImage } from '../lib/resizeImage';
 import { useAuthStore } from '../store/auth.store';
 import { Button, Card, ConfirmDialog, Field, Input, PageHeader, PasswordInput } from '../components/ui';
 
 export default function Profile() {
-  const { user, updateUser, login, logout } = useAuthStore();
+  const { user, updateUser, logout } = useAuthStore();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,6 +28,12 @@ export default function Profile() {
   const [emailError, setEmailError] = useState('');
   const [emailSuccess, setEmailSuccess] = useState('');
   const [savingEmail, setSavingEmail] = useState(false);
+  const [cancellingEmail, setCancellingEmail] = useState(false);
+
+  // Recarrega o usuário: o e-mail pode ter sido confirmado em outro dispositivo.
+  useEffect(() => {
+    api.get('/users/me').then(({ data }) => updateUser(data)).catch(() => {});
+  }, [updateUser]);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -112,16 +119,31 @@ export default function Profile() {
     setEmailSuccess('');
     setSavingEmail(true);
     try {
+      // O e-mail só muda depois que o novo endereço confirmar pelo link.
       const { data } = await api.post('/auth/change-email', { newEmail, currentPassword: emailPassword });
-      // Guarda o token novo (com o e-mail atualizado) junto com o usuário.
-      login(data.token, { ...user!, email: data.email });
-      setEmailSuccess(`E-mail alterado para ${data.email}. Use-o no próximo login.`);
+      updateUser({ ...user!, pendingEmail: data.pendingEmail });
+      setEmailSuccess(data.message);
       setNewEmail('');
       setEmailPassword('');
     } catch (err) {
-      setEmailError(apiErrorMessage(err, 'Erro ao alterar e-mail.'));
+      setEmailError(apiErrorMessage(err, 'Erro ao pedir a troca de e-mail.'));
     } finally {
       setSavingEmail(false);
+    }
+  }
+
+  async function handleCancelEmailChange() {
+    setEmailError('');
+    setEmailSuccess('');
+    setCancellingEmail(true);
+    try {
+      await api.delete('/auth/change-email');
+      updateUser({ ...user!, pendingEmail: null });
+      setEmailSuccess('Troca de e-mail cancelada.');
+    } catch (err) {
+      setEmailError(apiErrorMessage(err, 'Erro ao cancelar a troca de e-mail.'));
+    } finally {
+      setCancellingEmail(false);
     }
   }
 
@@ -201,6 +223,24 @@ export default function Profile() {
         <p className="text-sm text-gray-500 dark:text-slate-400 mt-1 mb-4">
           E-mail atual: <span className="font-medium text-gray-700 dark:text-slate-300">{user?.email}</span>
         </p>
+
+        {user?.pendingEmail && (
+          <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 dark:border-amber-400/20 bg-amber-50 dark:bg-amber-400/5 p-3">
+            <MailWarning size={18} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <div className="flex-1 text-sm">
+              <p className="text-amber-900 dark:text-amber-100">
+                Aguardando confirmação de <span className="font-medium">{user.pendingEmail}</span>.
+              </p>
+              <p className="text-amber-800/80 dark:text-amber-200/70 mt-0.5">
+                Abra o link enviado para esse endereço. Até lá, continue entrando com o e-mail atual.
+              </p>
+            </div>
+            <Button type="button" variant="secondary" size="sm" loading={cancellingEmail} loadingText="Cancelando..." onClick={handleCancelEmailChange}>
+              Cancelar
+            </Button>
+          </div>
+        )}
+
         <form onSubmit={handleEmailSubmit} className="space-y-4">
           <Field label="Novo e-mail">
             <Input
@@ -225,8 +265,8 @@ export default function Profile() {
           {emailError && <p className="text-red-500 dark:text-red-400 text-sm">{emailError}</p>}
           {emailSuccess && <p className="text-green-600 dark:text-green-400 text-sm">{emailSuccess}</p>}
 
-          <Button type="submit" loading={savingEmail} loadingText="Salvando...">
-            Alterar e-mail
+          <Button type="submit" loading={savingEmail} loadingText="Enviando...">
+            {user?.pendingEmail ? 'Enviar para outro e-mail' : 'Enviar link de confirmação'}
           </Button>
         </form>
       </Card>

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards, Delete } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -7,6 +7,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ChangeEmailDto } from './dto/change-email.dto';
+import { ConfirmEmailDto } from './dto/confirm-email.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 
@@ -50,8 +51,23 @@ export class AuthController {
   @Post('change-email')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Alterar e-mail (usuário autenticado, exige a senha atual)' })
+  @ApiOperation({ summary: 'Pedir troca de e-mail: envia um link de confirmação ao novo endereço (exige a senha atual)' })
   changeEmail(@CurrentUser() user: any, @Body() dto: ChangeEmailDto) {
     return this.authService.changeEmail(user.id, dto);
+  }
+
+  @Delete('change-email')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Cancelar a troca de e-mail pendente' })
+  cancelEmailChange(@CurrentUser() user: any) {
+    return this.authService.cancelEmailChange(user.id);
+  }
+
+  // Público: o link pode ser aberto em outro dispositivo, sem sessão.
+  @Post('confirm-email')
+  @ApiOperation({ summary: 'Confirmar o novo e-mail usando o token do link' })
+  confirmEmail(@Body() dto: ConfirmEmailDto) {
+    return this.authService.confirmEmailChange(dto);
   }
 }

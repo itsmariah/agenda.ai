@@ -10,8 +10,12 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ChangeEmailDto } from './dto/change-email.dto';
+import { ConfirmEmailDto } from './dto/confirm-email.dto';
+
+import { toSafeUser } from '../users/safe-user';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hora
+const EMAIL_CHANGE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
 
 @Injectable()
 export class AuthService {
@@ -49,8 +53,7 @@ export class AuthService {
     if (!valid) throw new UnauthorizedException('Credenciais inválidas');
 
     const token = this.signToken(user.id, user.email, user.role);
-    const { passwordHash: _, resetPasswordToken: __, resetPasswordExpires: ___, ...safeUser } = user;
-    return { user: safeUser, token };
+    return { user: toSafeUser(user), token };
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
@@ -120,15 +123,70 @@ export class AuthService {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.newEmail } });
     if (existing) throw new ConflictException('E-mail já cadastrado');
 
-    // Um link de redefinição de senha pendente foi enviado ao e-mail antigo: invalida.
-    const updated = await this.prisma.user.update({
+    // O e-mail só muda quando o novo endereço confirmar pelo link (confirmEmailChange).
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    await this.prisma.user.update({
       where: { id: userId },
-      data: { email: dto.newEmail, resetPasswordToken: null, resetPasswordExpires: null },
+      data: {
+        pendingEmail: dto.newEmail,
+        emailChangeToken: this.hashToken(rawToken),
+        emailChangeExpires: new Date(Date.now() + EMAIL_CHANGE_TTL_MS),
+      },
     });
 
-    // O token novo carrega o e-mail atualizado no payload.
-    const token = this.signToken(updated.id, updated.email, updated.role);
-    return { email: updated.email, token };
+    const confirmUrl = `${process.env.FRONTEND_URL}/confirm-email?token=${rawToken}`;
+    await Promise.all([
+      this.mail.sendEmailChangeConfirmation(dto.newEmail, confirmUrl),
+      this.mail.sendEmailChangeNotice(user.email, dto.newEmail),
+    ]);
+
+    return {
+      pendingEmail: dto.newEmail,
+      message: `Enviamos um link de confirmação para ${dto.newEmail}. O e-mail só muda depois da confirmação.`,
+    };
+  }
+
+  async confirmEmailChange(dto: ConfirmEmailDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { emailChangeToken: this.hashToken(dto.token) },
+    });
+    if (!user || !user.pendingEmail || !user.emailChangeExpires || user.emailChangeExpires < new Date()) {
+      throw new BadRequestException('Link inválido ou expirado. Peça a troca de e-mail novamente pelo seu perfil.');
+    }
+
+    // Alguém pode ter se cadastrado com esse e-mail enquanto a troca estava pendente.
+    const taken = await this.prisma.user.findUnique({ where: { email: user.pendingEmail } });
+    if (taken) {
+      await this.clearPendingEmail(user.id);
+      throw new ConflictException('Esse e-mail passou a ser usado por outra conta. Escolha outro endereço.');
+    }
+
+    // Um link de redefinição de senha pendente foi enviado ao e-mail antigo: invalida.
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        email: user.pendingEmail,
+        pendingEmail: null,
+        emailChangeToken: null,
+        emailChangeExpires: null,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+      },
+    });
+
+    return { email: updated.email, message: 'E-mail confirmado. Use o novo endereço no próximo login.' };
+  }
+
+  async cancelEmailChange(userId: string) {
+    await this.clearPendingEmail(userId);
+    return { message: 'Troca de e-mail cancelada.' };
+  }
+
+  private clearPendingEmail(userId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { pendingEmail: null, emailChangeToken: null, emailChangeExpires: null },
+    });
   }
 
   private hashToken(token: string) {

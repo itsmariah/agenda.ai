@@ -6,6 +6,7 @@ interface User {
   email: string;
   phone?: string;
   avatarUrl?: string;
+  pendingEmail?: string | null;
   role: 'ADMIN' | 'EMPLOYEE' | 'CLIENT';
 }
 

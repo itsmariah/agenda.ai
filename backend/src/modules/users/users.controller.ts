@@ -5,6 +5,7 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateAvatarDto } from './dto/update-avatar.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { toSafeUser } from './safe-user';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -16,8 +17,7 @@ export class UsersController {
   @Get('me')
   @ApiOperation({ summary: 'Retorna o usuário autenticado' })
   me(@CurrentUser() user: any) {
-    const { passwordHash: _, resetPasswordToken: __, resetPasswordExpires: ___, ...safeUser } = user;
-    return safeUser;
+    return toSafeUser(user);
   }
 
   @Patch('me')
