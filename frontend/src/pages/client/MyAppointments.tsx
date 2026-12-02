@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { CalendarDays } from 'lucide-react';
 import api from '../../lib/api';
-import { Badge, Card, PageHeader, STATUS_LABELS, STATUS_TONES } from '../../components/ui';
+import { Badge, Card, EmptyState, PageHeader, STATUS_LABELS, STATUS_TONES } from '../../components/ui';
 
 interface Appointment {
   id: string;
@@ -65,10 +66,12 @@ export default function MyAppointments() {
       <PageHeader align="start" title="Meus agendamentos" className="mb-8" />
 
       {appointments.length === 0 ? (
-        <div className="text-center mt-16 text-gray-400 dark:text-slate-500">
-          <p className="text-4xl mb-3">📅</p>
-          <p>Você ainda não tem agendamentos.</p>
-        </div>
+        <EmptyState
+          icon={CalendarDays}
+          title="Você ainda não tem agendamentos"
+          description="Escolha um estabelecimento na aba Agendar para marcar seu primeiro horário."
+          className="mt-8"
+        />
       ) : (
         <>
           {upcoming.length > 0 && (

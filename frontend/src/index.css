@@ -25,6 +25,9 @@
   --color-accent-500: oklch(66% 0.20 300);
   --color-accent-600: oklch(56% 0.20 300);
   --color-accent-700: oklch(48% 0.19 300);
+  --color-accent-800: oklch(40% 0.16 300);
+  --color-accent-900: oklch(33% 0.12 300);
+  --color-accent-950: oklch(24% 0.09 300);
 }
 
 * {

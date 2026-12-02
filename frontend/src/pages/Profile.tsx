@@ -114,20 +114,20 @@ export default function Profile() {
 
   return (
     <div className="p-8 max-w-2xl mx-auto w-full space-y-6">
-      <PageHeader align="start" title="👤 Meu perfil" />
+      <PageHeader align="start" title="Meu perfil" />
 
       <Card className="flex items-center gap-4">
         <div className="relative w-16 h-16 shrink-0">
           {user?.avatarUrl ? (
             <img src={user.avatarUrl} alt={user.name} className="w-16 h-16 rounded-full object-cover" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-400/15 text-blue-700 dark:text-blue-300 text-xl font-semibold flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-accent-100 dark:bg-accent-400/15 text-accent-700 dark:text-accent-300 text-xl font-semibold flex items-center justify-center">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
           )}
           {uploadingAvatar && (
             <div className="absolute inset-0 rounded-full bg-white/70 dark:bg-slate-900/70 flex items-center justify-center">
-              <div className="w-5 h-5 border-2 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-accent-600 dark:border-accent-400 border-t-transparent rounded-full animate-spin" />
             </div>
           )}
         </div>

@@ -50,7 +50,7 @@ export default function Employees() {
   return (
     <div className="p-8">
       <PageHeader
-        title="👥 Funcionários"
+        title="Funcionários"
         action={<Button onClick={() => setShowForm((v) => !v)}>+ Novo funcionário</Button>}
       />
 
@@ -131,7 +131,7 @@ export default function Employees() {
         {employees.map((emp) => (
           <Card key={emp.id} padding="sm">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 dark:bg-blue-400/15 rounded-full flex items-center justify-center text-blue-700 dark:text-blue-300 font-semibold text-sm">
+              <div className="w-10 h-10 bg-accent-100 dark:bg-accent-400/15 rounded-full flex items-center justify-center text-accent-700 dark:text-accent-300 font-semibold text-sm">
                 {emp.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="flex-1">

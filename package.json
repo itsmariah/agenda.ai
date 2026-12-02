@@ -10,7 +10,8 @@
     "electron:build": "npm run build --prefix frontend && npx tsx -e \"\" && electron-builder",
     "build:electron": "tsc -p electron/tsconfig.json && electron-builder build",
     "dev:frontend": "npm run dev --prefix frontend",
-    "dev:backend": "npm run start:dev --prefix backend"
+    "dev:backend": "npm run start:dev --prefix backend",
+    "db:start": "node scripts/db-start.mjs"
   },
   "build": {
     "appId": "com.agendaai.app",

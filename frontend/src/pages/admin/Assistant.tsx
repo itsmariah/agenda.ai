@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Bot } from 'lucide-react';
 import api from '../../lib/api';
 import { Badge, Button, Input } from '../../components/ui';
 
@@ -49,7 +50,7 @@ export default function Assistant() {
   return (
     <div className="flex flex-col h-full">
       <div className="p-6 border-b border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">🤖 Assistente IA</h1>
+        <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">Assistente IA</h1>
         <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
           Pergunte qualquer coisa sobre o seu estabelecimento.
         </p>
@@ -58,7 +59,9 @@ export default function Assistant() {
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {messages.length === 0 && (
           <div className="text-center mt-16">
-            <p className="text-4xl mb-4">🤖</p>
+            <span className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-accent-50 dark:bg-accent-400/10 text-accent-600 dark:text-accent-400 flex items-center justify-center">
+              <Bot size={22} />
+            </span>
             <p className="text-gray-500 dark:text-slate-400 text-sm">
               Olá! Pergunte sobre agendamentos, faturamento, funcionários ou qualquer dado do seu
               negócio.
@@ -69,7 +72,7 @@ export default function Assistant() {
                 'Qual meu serviço mais popular?',
                 'Alguma sugestão para aumentar os agendamentos?',
               ].map((s) => (
-                <Badge key={s} tone="blue" onClick={() => setInput(s)}>
+                <Badge key={s} tone="accent" onClick={() => setInput(s)}>
                   {s}
                 </Badge>
               ))}
@@ -82,7 +85,7 @@ export default function Assistant() {
             <div
               className={`max-w-2xl px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user'
-                  ? 'bg-blue-600 text-white rounded-br-sm'
+                  ? 'bg-accent-600 text-white rounded-br-sm'
                   : 'bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 text-gray-800 dark:text-slate-200 rounded-bl-sm'
               }`}
             >

@@ -55,7 +55,7 @@ export default function Services() {
   return (
     <div className="p-8">
       <PageHeader
-        title="✂️ Serviços"
+        title="Serviços"
         action={<Button onClick={() => setShowForm((v) => !v)}>+ Novo serviço</Button>}
       />
 

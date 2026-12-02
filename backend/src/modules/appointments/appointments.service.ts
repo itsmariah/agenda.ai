@@ -83,14 +83,25 @@ export class AppointmentsService {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const DAILY_DAYS = 30;
+    const startOfDaily = new Date(startOfToday);
+    startOfDaily.setDate(startOfDaily.getDate() - (DAILY_DAYS - 1));
 
-    const [total, thisMonth, lastMonth, byService, byEmployee, cancelledThisMonth] =
+    const [total, thisMonthAppts, lastMonthAppts, dailyAppts, byService, byEmployee, services, employees] =
       await Promise.all([
         this.prisma.appointment.count({ where: { establishmentId } }),
-        this.prisma.appointment.count({ where: { establishmentId, startTime: { gte: startOfMonth } } }),
-        this.prisma.appointment.count({
-          where: { establishmentId, startTime: { gte: startOfLastMonth, lte: endOfLastMonth } },
+        this.prisma.appointment.findMany({
+          where: { establishmentId, startTime: { gte: startOfMonth } },
+          select: { status: true, service: { select: { price: true } } },
+        }),
+        this.prisma.appointment.findMany({
+          where: { establishmentId, startTime: { gte: startOfLastMonth, lt: startOfMonth } },
+          select: { status: true, service: { select: { price: true } } },
+        }),
+        this.prisma.appointment.findMany({
+          where: { establishmentId, startTime: { gte: startOfDaily } },
+          select: { startTime: true, status: true },
         }),
         this.prisma.appointment.groupBy({
           by: ['serviceId'],
@@ -104,12 +115,65 @@ export class AppointmentsService {
           where: { establishmentId, status: 'COMPLETED' },
           _count: true,
           orderBy: { _count: { employeeId: 'desc' } },
+          take: 5,
         }),
-        this.prisma.appointment.count({
-          where: { establishmentId, status: 'CANCELLED', startTime: { gte: startOfMonth } },
-        }),
+        this.prisma.service.findMany({ where: { establishmentId }, select: { id: true, name: true } }),
+        this.prisma.employee.findMany({ where: { establishmentId }, select: { id: true, name: true } }),
       ]);
 
-    return { total, thisMonth, lastMonth, byService, byEmployee, cancelledThisMonth };
+    const serviceNames = new Map(services.map((sv) => [sv.id, sv.name]));
+    const employeeNames = new Map(employees.map((e) => [e.id, e.name]));
+
+    const summarize = (appts: { status: string; service: { price: unknown } }[]) => {
+      const completed = appts.filter((a) => a.status === 'COMPLETED');
+      return {
+        count: appts.length,
+        completed: completed.length,
+        cancelled: appts.filter((a) => a.status === 'CANCELLED').length,
+        noShow: appts.filter((a) => a.status === 'NO_SHOW').length,
+        revenue: completed.reduce((sum, a) => sum + Number(a.service.price), 0),
+      };
+    };
+    const thisMonth = summarize(thisMonthAppts);
+    const lastMonth = summarize(lastMonthAppts);
+
+    // Série diária (horário local do servidor), incluindo dias sem agendamento.
+    const dayKey = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const daily = new Map<string, { date: string; total: number; cancelled: number }>();
+    for (let i = 0; i < DAILY_DAYS; i++) {
+      const d = new Date(startOfDaily);
+      d.setDate(d.getDate() + i);
+      daily.set(dayKey(d), { date: dayKey(d), total: 0, cancelled: 0 });
+    }
+    for (const a of dailyAppts) {
+      const bucket = daily.get(dayKey(a.startTime));
+      if (!bucket) continue; // agendamentos futuros ficam fora da série
+      bucket.total++;
+      if (a.status === 'CANCELLED') bucket.cancelled++;
+    }
+
+    return {
+      total,
+      thisMonth: thisMonth.count,
+      lastMonth: lastMonth.count,
+      cancelledThisMonth: thisMonth.cancelled,
+      noShowThisMonth: thisMonth.noShow,
+      completedThisMonth: thisMonth.completed,
+      revenueThisMonth: thisMonth.revenue,
+      revenueLastMonth: lastMonth.revenue,
+      completedLastMonth: lastMonth.completed,
+      daily: [...daily.values()],
+      byService: byService.map((g) => ({
+        serviceId: g.serviceId,
+        serviceName: serviceNames.get(g.serviceId) ?? 'Serviço removido',
+        count: g._count,
+      })),
+      byEmployee: byEmployee.map((g) => ({
+        employeeId: g.employeeId,
+        employeeName: employeeNames.get(g.employeeId) ?? 'Funcionário removido',
+        count: g._count,
+      })),
+    };
   }
 }

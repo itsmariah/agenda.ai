@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
 import api from '../../lib/api';
 import { Badge, Button, Input } from '../../components/ui';
 
@@ -74,7 +75,9 @@ export default function BookingChat() {
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 && (
             <div className="text-center mt-12">
-              <p className="text-5xl mb-4">👋</p>
+              <span className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-accent-50 dark:bg-accent-400/10 text-accent-600 dark:text-accent-400 flex items-center justify-center">
+                <MessageCircle size={22} />
+              </span>
               <p className="text-gray-600 dark:text-slate-400 font-medium">Olá! Como posso te ajudar?</p>
               <p className="text-gray-400 dark:text-slate-500 text-sm mt-1">
                 Diga o que você gostaria de agendar e vou te guiar pelo processo.
@@ -82,7 +85,7 @@ export default function BookingChat() {
               <div className="mt-4 flex flex-wrap gap-2 justify-center">
                 {['Quero agendar um horário', 'Quais serviços vocês oferecem?', 'Tem horário disponível amanhã?'].map(
                   (s) => (
-                    <Badge key={s} tone="blue" onClick={() => setInput(s)}>
+                    <Badge key={s} tone="accent" onClick={() => setInput(s)}>
                       {s}
                     </Badge>
                   ),
@@ -94,14 +97,14 @@ export default function BookingChat() {
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {msg.role === 'assistant' && (
-                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs mr-2 shrink-0 mt-1">
+                <div className="w-8 h-8 bg-accent-600 rounded-full flex items-center justify-center text-white text-xs mr-2 shrink-0 mt-1">
                   AI
                 </div>
               )}
               <div
                 className={`max-w-md px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                   msg.role === 'user'
-                    ? 'bg-blue-600 text-white rounded-br-sm'
+                    ? 'bg-accent-600 text-white rounded-br-sm'
                     : 'bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-slate-200 rounded-bl-sm'
                 }`}
               >
@@ -112,7 +115,7 @@ export default function BookingChat() {
 
           {loading && (
             <div className="flex items-start gap-2">
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs shrink-0">
+              <div className="w-8 h-8 bg-accent-600 rounded-full flex items-center justify-center text-white text-xs shrink-0">
                 AI
               </div>
               <div className="bg-gray-100 dark:bg-white/10 px-4 py-3 rounded-2xl rounded-bl-sm">

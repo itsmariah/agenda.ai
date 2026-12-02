@@ -68,19 +68,12 @@ export class InsightsService {
       this.appointmentsService.getStats(establishmentId),
     ]);
 
-    const serviceMap = Object.fromEntries(services.map(s => [s.id, s.name]));
-    const employeeMap = Object.fromEntries(employees.map(e => [e.id, e.name]));
-
+    // A série diária fica de fora para não inflar o prompt; o resto já vem com nomes.
+    const { daily: _daily, ...rest } = stats;
     const enrichedStats = {
-      ...stats,
-      byService: stats.byService.map(s => ({
-        serviceName: serviceMap[s.serviceId] ?? s.serviceId,
-        count: s._count,
-      })),
-      byEmployee: stats.byEmployee.map(e => ({
-        employeeName: employeeMap[e.employeeId] ?? e.employeeId,
-        count: e._count,
-      })),
+      ...rest,
+      byService: stats.byService.map(({ serviceName, count }) => ({ serviceName, count })),
+      byEmployee: stats.byEmployee.map(({ employeeName, count }) => ({ employeeName, count })),
     };
 
     const systemPrompt = `Você é um analista de dados especializado em negócios de serviços.

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { CalendarDays } from 'lucide-react';
 import api from '../../lib/api';
-import { Card, Input, PageHeader, STATUS_LABELS, statusClasses } from '../../components/ui';
+import { localDateKey } from '../../lib/format';
+import { Card, EmptyState, Input, PageHeader, STATUS_LABELS, statusClasses } from '../../components/ui';
 
 interface Appointment {
   id: string;
@@ -16,7 +18,7 @@ interface Appointment {
 export default function Appointments() {
   const [estId, setEstId] = useState<string | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(localDateKey());
 
   useEffect(() => {
     api.get('/establishments/my').then(({ data }) => setEstId(data.id));
@@ -39,15 +41,12 @@ export default function Appointments() {
   return (
     <div className="p-8">
       <PageHeader
-        title="📅 Agendamentos"
+        title="Agendamentos"
         action={<Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />}
       />
 
       {appointments.length === 0 ? (
-        <div className="text-center mt-16 text-gray-400 dark:text-slate-500">
-          <p className="text-4xl mb-3">📅</p>
-          <p>Nenhum agendamento neste dia.</p>
-        </div>
+        <EmptyState icon={CalendarDays} title="Nenhum agendamento neste dia" className="mt-8" />
       ) : (
         <div className="space-y-3">
           {appointments.map((a) => (

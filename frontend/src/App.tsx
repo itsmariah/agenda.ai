@@ -15,6 +15,7 @@ import Insights from './pages/admin/Insights';
 import Appointments from './pages/admin/Appointments';
 import Services from './pages/admin/Services';
 import Employees from './pages/admin/Employees';
+import Settings from './pages/admin/Settings';
 import ClientHome from './pages/client/ClientHome';
 import BookingChat from './pages/client/BookingChat';
 import MyAppointments from './pages/client/MyAppointments';
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="/admin/services" element={<Services />} />
             <Route path="/admin/employees" element={<Employees />} />
             <Route path="/admin/profile" element={<Profile />} />
+            <Route path="/admin/settings" element={<Settings />} />
           </Route>
         </Route>
 
