@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateServiceDto } from './dto/create-service.dto';
+import { UpdateServiceDto } from './dto/update-service.dto';
 import { assertEstablishmentAccess, type AuthUser } from '../../common/establishment-access';
 
 @Injectable()
@@ -20,6 +21,15 @@ export class ServicesService {
     });
   }
 
+  /** Lista de gestão (inclui inativos): só para quem administra o estabelecimento. */
+  async findAllForManagement(establishmentId: string, user: AuthUser) {
+    await assertEstablishmentAccess(this.prisma, establishmentId, user);
+    return this.prisma.service.findMany({
+      where: { establishmentId },
+      orderBy: [{ active: 'desc' }, { name: 'asc' }],
+    });
+  }
+
   async findOne(id: string) {
     const service = await this.prisma.service.findUnique({ where: { id } });
     if (!service) throw new NotFoundException('Serviço não encontrado');
@@ -34,7 +44,7 @@ export class ServicesService {
     return service;
   }
 
-  async update(establishmentId: string, id: string, dto: Partial<CreateServiceDto>, user: AuthUser) {
+  async update(establishmentId: string, id: string, dto: UpdateServiceDto, user: AuthUser) {
     await this.findOwned(establishmentId, id, user);
     return this.prisma.service.update({ where: { id }, data: dto });
   }

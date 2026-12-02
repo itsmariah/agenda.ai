@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import api from '../../lib/api';
-import { Badge, Button, Card, Field, Input, PageHeader } from '../../components/ui';
+import api, { apiErrorMessage } from '../../lib/api';
+import { formatBRL } from '../../lib/format';
+import { Button, Card, Field, Input, PageHeader } from '../../components/ui';
 
 interface Service {
   id: string;
@@ -19,11 +20,13 @@ export default function Services() {
   const [form, setForm] = useState(empty);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [toggleError, setToggleError] = useState('');
 
   useEffect(() => {
     api.get('/establishments/my').then(({ data }) => {
       setEstId(data.id);
-      return api.get(`/establishments/${data.id}/services`);
+      return api.get(`/establishments/${data.id}/services/all`);
     }).then(({ data }) => setServices(data));
   }, []);
 
@@ -46,10 +49,18 @@ export default function Services() {
   }
 
   async function toggleActive(svc: Service) {
-    const { data } = await api.patch(`/establishments/${estId}/services/${svc.id}`, {
-      active: !svc.active,
-    });
-    setServices((s) => s.map((x) => (x.id === svc.id ? data : x)));
+    setTogglingId(svc.id);
+    setToggleError('');
+    try {
+      const { data } = await api.patch(`/establishments/${estId}/services/${svc.id}`, {
+        active: !svc.active,
+      });
+      setServices((s) => s.map((x) => (x.id === svc.id ? data : x)));
+    } catch (err) {
+      setToggleError(apiErrorMessage(err, `Não foi possível ${svc.active ? 'desativar' : 'ativar'} o serviço.`));
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   return (
@@ -105,6 +116,8 @@ export default function Services() {
         </form>
       )}
 
+      {toggleError && <p className="mb-3 text-sm text-red-500 dark:text-red-400">{toggleError}</p>}
+
       <div className="space-y-3">
         {services.map((s) => (
           <Card key={s.id} padding="sm" active={s.active} className="flex items-center gap-4">
@@ -112,12 +125,31 @@ export default function Services() {
               <p className="font-medium text-gray-900 dark:text-slate-100">{s.name}</p>
               {s.description && <p className="text-sm text-gray-500 dark:text-slate-400">{s.description}</p>}
               <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">
-                {s.durationMinutes} min · R$ {Number(s.price).toFixed(2)}
+                {s.durationMinutes} min · {formatBRL(s.price)}
               </p>
             </div>
-            <Badge tone={s.active ? 'green' : 'gray'} onClick={() => toggleActive(s)}>
-              {s.active ? 'Ativo' : 'Inativo'}
-            </Badge>
+            {/* Inativos continuam aqui, mas não aparecem para os clientes */}
+            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <span className={`text-sm ${s.active ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-slate-400'}`}>
+                {s.active ? 'Ativo' : 'Inativo'}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={s.active}
+                aria-label={`${s.active ? 'Desativar' : 'Ativar'} ${s.name}`}
+                title={s.active ? 'Desativar: o serviço deixa de aparecer para os clientes' : 'Ativar: o serviço volta a aparecer para os clientes'}
+                disabled={togglingId === s.id}
+                onClick={() => toggleActive(s)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
+                  s.active ? 'bg-green-500 dark:bg-green-500' : 'bg-gray-300 dark:bg-white/15'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${s.active ? 'translate-x-[22px]' : 'translate-x-0.5'}`}
+                />
+              </button>
+            </label>
           </Card>
         ))}
         {services.length === 0 && (
