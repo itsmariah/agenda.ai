@@ -16,6 +16,8 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Horários de expediente e dias da semana são calculados no fuso local.
+ENV TZ=America/Sao_Paulo
 
 COPY package*.json ./
 RUN npm ci --omit=dev

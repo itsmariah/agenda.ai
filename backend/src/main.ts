@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import './timezone'; // logo após o .env (que pode definir TZ) e antes de qualquer uso de datas
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
