@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 import { Role } from '@prisma/client';
 
 export class RegisterDto {
@@ -21,8 +21,10 @@ export class RegisterDto {
   @IsString()
   phone?: string;
 
-  @ApiPropertyOptional({ enum: Role, default: Role.CLIENT })
+  // Contas de funcionário não são criadas pelo cadastro público: elas precisam
+  // ser vinculadas a um estabelecimento pelo dono.
+  @ApiPropertyOptional({ enum: [Role.CLIENT, Role.ADMIN], default: Role.CLIENT })
   @IsOptional()
-  @IsEnum(Role)
+  @IsIn([Role.CLIENT, Role.ADMIN], { message: 'Tipo de conta inválido. Use CLIENT ou ADMIN.' })
   role?: Role;
 }
